@@ -70,7 +70,7 @@ public sealed class AwaitingConfirmState : ISelectionState
         _actions.Clear();
         _actions.Add(BattleAction.Wait);
 
-        List<Unit> opponents = machine.Combat.FindAdjacentOpponents(_unit.Cell, _unit.Team);
+        List<Unit> opponents = machine.Combat.FindOpponentsInRange(_unit.Cell, _unit);
         if (!_unit.HasActed && opponents.Count > 0) {
             _actions.Add(BattleAction.Attack);
         }

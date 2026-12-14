@@ -15,7 +15,7 @@ public sealed class AttackCommand : ICommand
 
     public bool CanExecute() {
         if (_attacker.HasActed) { return false; }
-        return ServiceLocator.Get<CombatSystem>().AreAdjacent(_attacker, _defender);
+        return _weapon.CanReach(GridMath.ManhattanDistance(_attacker.Cell, _defender.Cell));
     }
 
     // No visual to await here (ResolveAttack resolves instantly) — kept

@@ -16,10 +16,9 @@ public sealed class WeaponMenuPresenter : MonoBehaviour
     private GridManager _grid;
 
     private readonly List<string> _optionLabels = new List<string>();
-    private IReadOnlyList<Weapon> _weapons;
-    private Character _attackerCharacter;
-    private Character _defenderCharacter;
-    private ArmorType _defenderArmorType;
+    private readonly List<Weapon> _reachableWeapons = new List<Weapon>();
+    private Unit _attacker;
+    private Unit _defender;
     private Action<Weapon> _onChosen;
 
     // Registered here even though this lives in UI/Presenters, not Systems —
@@ -49,19 +48,21 @@ public sealed class WeaponMenuPresenter : MonoBehaviour
         _view.WeaponUnhovered -= _view.HidePreview;
     }
 
-    public void Show(Vector2Int anchorCell, IReadOnlyList<Weapon> weapons, Character attackerCharacter, Character defenderCharacter, ArmorType defenderArmorType, Action<Weapon> onChosen) {
-        _weapons = weapons;
-        _attackerCharacter = attackerCharacter;
-        _defenderCharacter = defenderCharacter;
-        _defenderArmorType = defenderArmorType;
+    public void Show(Unit attacker, Unit defender, Action<Weapon> onChosen) {
+        _attacker = attacker;
+        _defender = defender;
         _onChosen = onChosen;
 
+        int distance = GridMath.ManhattanDistance(attacker.Cell, defender.Cell);
+        _reachableWeapons.Clear();
         _optionLabels.Clear();
-        foreach (Weapon weapon in weapons) {
+        foreach (Weapon weapon in attacker.Weapons) {
+            if (!weapon.CanReach(distance)) { continue; }
+            _reachableWeapons.Add(weapon);
             _optionLabels.Add(weapon.WeaponType.ToString());
         }
 
-        Vector3 worldPosition = _grid.CellToWorld(anchorCell);
+        Vector3 worldPosition = _grid.CellToWorld(defender.Cell);
         Camera cam = _uiCamera != null ? _uiCamera : Camera.main;
         Vector2 screenPosition = cam.WorldToScreenPoint(worldPosition);
         _view.Show(screenPosition, _optionLabels);
@@ -72,17 +73,17 @@ public sealed class WeaponMenuPresenter : MonoBehaviour
     }
 
     private void OnWeaponChosen(int index) {
-        Weapon weapon = _weapons[index];
+        Weapon weapon = _reachableWeapons[index];
         Action<Weapon> callback = _onChosen;
         _onChosen = null;
         callback?.Invoke(weapon);
     }
 
     private void OnWeaponHovered(int index) {
-        Weapon weapon = _weapons[index];
-        float attackChance = CombatMath.AttackChance(_attackerCharacter, weapon, _defenderCharacter, _defenderArmorType);
-        float dodgeChance = CombatMath.DodgeChance(_defenderCharacter, _defenderArmorType);
-        int damage = CombatMath.CalculateDamage(_attackerCharacter, weapon);
+        Weapon weapon = _reachableWeapons[index];
+        float attackChance = CombatMath.AttackChance(_attacker.Character, weapon, _defender.Character, _defender.Class.ArmorType);
+        float dodgeChance = CombatMath.DodgeChance(_defender.Character, _defender.Class.ArmorType);
+        int damage = CombatMath.CalculateDamage(_attacker.Character, weapon, _defender.Character);
         _view.ShowPreview($"Attack: {Mathf.RoundToInt(attackChance)}%  Dodge: {Mathf.RoundToInt(dodgeChance)}%  Damage: {damage}");
     }
 }

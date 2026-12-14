@@ -18,5 +18,6 @@ MonoBehaviour:
   _power: 5
   _dexterity: 3
   _speed: 3
-  _defense: 0
-  _magicResistance: 0
+  _defense: 2
+  _magicResistance: 1
+  _spriteFacesRight: 1

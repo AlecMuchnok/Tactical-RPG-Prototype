@@ -12,6 +12,7 @@ public sealed class Character : ScriptableObject
     [SerializeField, Min(0)] private int _speed = 3;
     [SerializeField, Min(0)] private int _defense = 0;
     [SerializeField, Min(0)] private int _magicResistance = 0;
+    [SerializeField] private bool _spriteFacesRight = true;
 
     public string DisplayName => _displayName;
     public Sprite Sprite => _sprite;
@@ -21,4 +22,5 @@ public sealed class Character : ScriptableObject
     public int Speed => _speed;
     public int Defense => _defense;
     public int MagicResistance => _magicResistance;
+    public bool SpriteFacesRight => _spriteFacesRight;
 }

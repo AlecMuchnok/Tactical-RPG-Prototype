@@ -57,6 +57,14 @@ public sealed class Unit : MonoBehaviour
         Destroy(gameObject);
     }
 
+    /// <summary>True when at least one equipped weapon can strike at `distance`.</summary>
+    public bool HasWeaponReaching(int distance) {
+        foreach (Weapon weapon in _weapons) {
+            if (weapon.CanReach(distance)) { return true; }
+        }
+        return false;
+    }
+
     public void SetCell(Vector2Int cell) {
         if (Cell == cell) { return; }
         Cell = cell;
