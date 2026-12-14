@@ -19,9 +19,6 @@ public sealed class EnemyTurnState : IBattlePhase
 
         try {
             foreach (Unit enemy in enemies) {
-                // A counterattack from an earlier enemy's target can have defeated this one.
-                if (enemy == null) { continue; }
-
                 EnemyBrain brain = enemy.GetComponent<EnemyBrain>();
                 if (brain == null) { continue; }
 
