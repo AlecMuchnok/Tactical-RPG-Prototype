@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// A target was chosen: shows a weapon-picker menu for the unit's weapons.
+/// A target was chosen: shows a weapon-picker menu for the unit's weapons that reach the target.
 /// Hovering an option previews the real attack chance, the target's dodge
 /// chance, and the damage on a hit against that specific defender. Only the
 /// chosen target stays highlighted, so the previewed numbers visibly belong
@@ -24,7 +24,7 @@ public sealed class SelectingWeaponState : ISelectionState
         machine.Highlighter.Clear();
         machine.Highlighter.SetTargets(new List<Vector2Int> { _target.Cell });
 
-        machine.WeaponMenu.Show(_target.Cell, _unit.Weapons, _unit.Character, _target.Character, _target.Class.ArmorType, weapon => OnWeaponChosen(machine, weapon));
+        machine.WeaponMenu.Show(_unit, _target, weapon => OnWeaponChosen(machine, weapon));
     }
 
     public void Exit(SelectionStateMachine machine) {

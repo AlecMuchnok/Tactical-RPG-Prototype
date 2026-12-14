@@ -17,8 +17,7 @@ public sealed class UnitView : MonoBehaviour
     private Unit _unit;
     private int _healthBarFullWidthPixels;
 
-    /// <summary>World-space anchor for effects like the floating damage popup — the sprite's visual centre, not the transform origin at the unit's feet.</summary>
-    public Vector3 SpriteCenter => _renderer.bounds.center;
+    public Color NormalColor => _normalColor;
 
     private void Awake() {
         _renderer = GetComponent<SpriteRenderer>();

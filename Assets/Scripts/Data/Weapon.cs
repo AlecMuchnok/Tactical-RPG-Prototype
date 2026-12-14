@@ -15,4 +15,10 @@ public sealed class Weapon : ScriptableObject
     public float PowerModifier => _powerModifier;
     public float DexterityModifier => _dexterityModifier;
     public float SpeedModifier => _speedModifier;
+    public bool IsMagic => _weaponType == WeaponType.Magic;
+
+    public bool CanReach(int distance) {
+        WeaponRange range = WeaponRange.For(_weaponType);
+        return distance >= range.Min && distance <= range.Max;
+    }
 }

@@ -20,7 +20,7 @@ public sealed class ExecutingActionState : ISelectionState
         // Fire-and-forget from a synchronous Enter() — cancellation from a
         // mid-glide destroy is already caught inside UnitView.PlayMoveAsync,
         // but WaitUntilClearAsync below adds a new throw site (play mode
-        // exiting while a popup is mid-float), so this needs its own catch.
+        // exiting while the battle screen is playing), so this needs its own catch.
         _ = RunAsync(machine);
     }
 
@@ -32,9 +32,9 @@ public sealed class ExecutingActionState : ISelectionState
                 }
             }
 
-            // Holds the turn open until any fire-and-forget feedback (damage
-            // popups today) finishes, so the next unit's turn can't start
-            // while a popup from this action is still on screen.
+            // Holds the turn open until any fire-and-forget feedback (the battle
+            // screen) finishes, so the next unit's turn can't start
+            // while the battle screen from this action is still showing.
             await machine.Locks.WaitUntilClearAsync();
         } catch (System.OperationCanceledException) {
             return;

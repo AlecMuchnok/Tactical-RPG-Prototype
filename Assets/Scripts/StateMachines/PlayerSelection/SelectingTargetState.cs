@@ -2,7 +2,7 @@ using System.Collections.Generic;
 using UnityEngine;
 
 /// <summary>
-/// Attack was chosen: highlights adjacent opponents in red and waits for the
+/// Attack was chosen: highlights opponents in weapon range in red and waits for the
 /// player to click one. Right-click returns to the Wait/Attack menu without
 /// moving the unit again — AwaitingConfirmState's own MoveCommand.CanExecute()
 /// check (it's already executed) makes that automatic.
@@ -25,7 +25,7 @@ public sealed class SelectingTargetState : ISelectionState
         machine.Highlighter.Clear();
 
         _opponents.Clear();
-        _opponents.AddRange(machine.Combat.FindAdjacentOpponents(_unit.Cell, _unit.Team));
+        _opponents.AddRange(machine.Combat.FindOpponentsInRange(_unit.Cell, _unit));
         _targetCells.Clear();
         foreach (Unit opponent in _opponents) {
             _targetCells.Add(opponent.Cell);

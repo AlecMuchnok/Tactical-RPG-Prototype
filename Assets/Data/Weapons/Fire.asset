@@ -9,6 +9,11 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2145a58015c9e12478060b5a770e7f34, type: 3}
-  m_Name: AttackResolved
-  m_EditorClassIdentifier: Assembly-CSharp::AttackOutcomeEventChannel
+  m_Script: {fileID: 11500000, guid: 195ea6587b3624348bf0dc415420f841, type: 3}
+  m_Name: Fire
+  m_EditorClassIdentifier: Assembly-CSharp::Weapon
+  _weaponType: 4
+  _baseAccuracy: 70
+  _powerModifier: 0.4
+  _dexterityModifier: 1.4
+  _speedModifier: 1.4

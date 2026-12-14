@@ -1,8 +1,8 @@
 using UnityEngine;
 
 /// <summary>
-/// A count of things currently holding up battle progression — a damage
-/// popup mid-float, and later a hit VFX or death animation, each take a lock
+/// A count of things currently holding up battle progression — the battle
+/// screen while it plays, and later a hit VFX or death animation, each take a lock
 /// while they play and release it when done. Turn flow awaits the count
 /// returning to zero instead of holding a reference to any specific effect.
 /// </summary>

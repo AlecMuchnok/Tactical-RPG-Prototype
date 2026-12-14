@@ -4,4 +4,6 @@ public enum WeaponType
     Axe,
     Sword,
     Lance,
+    Bow,
+    Magic,
 }

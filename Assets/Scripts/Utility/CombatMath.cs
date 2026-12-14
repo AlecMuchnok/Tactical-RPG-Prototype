@@ -21,13 +21,15 @@ public static class CombatMath
         return Mathf.Clamp(HitChance(attacker, weapon) - DodgeChance(defender, defenderArmorType), 0f, 100f);
     }
 
-    /// <summary>Placeholder damage formula: unit stats weighted by weapon modifiers, no randomness.
+    /// <summary>Placeholder damage formula: unit stats weighted by weapon modifiers, minus the defender's
+    /// Defense (or Magic Resistance against a magic weapon), floored at 1, no randomness.
     /// Deliberately does not call HitChance/AttackChance — it's a stand-in for a real damage model
     /// and expected to change shape independently of the hit-chance formulas.</summary>
-    public static int CalculateDamage(Character character, Weapon weapon) {
-        float raw = character.Power * weapon.PowerModifier
-            + character.Dexterity * weapon.DexterityModifier
-            + character.Speed * weapon.SpeedModifier;
-        return Mathf.Max(Mathf.RoundToInt(raw), 1);
+    public static int CalculateDamage(Character attacker, Weapon weapon, Character defender) {
+        float raw = attacker.Power * weapon.PowerModifier
+            + attacker.Dexterity * weapon.DexterityModifier
+            + attacker.Speed * weapon.SpeedModifier;
+        int mitigation = weapon.IsMagic ? defender.MagicResistance : defender.Defense;
+        return Mathf.Max(Mathf.RoundToInt(raw) - mitigation, 1);
     }
 }
