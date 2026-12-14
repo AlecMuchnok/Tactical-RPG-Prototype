@@ -8,7 +8,7 @@ public sealed class EnemyTurnState : IBattlePhase
         // Fire-and-forget from a synchronous Enter() — cancellation from a
         // mid-glide destroy is already caught inside UnitView.PlayMoveAsync,
         // but WaitUntilClearAsync below adds a new throw site (play mode
-        // exiting while a popup is mid-float), so this needs its own catch.
+        // exiting while the battle screen is playing), so this needs its own catch.
         _ = RunAsync();
     }
 
@@ -19,6 +19,9 @@ public sealed class EnemyTurnState : IBattlePhase
 
         try {
             foreach (Unit enemy in enemies) {
+                // A counterattack from an earlier enemy's target can have defeated this one.
+                if (enemy == null) { continue; }
+
                 EnemyBrain brain = enemy.GetComponent<EnemyBrain>();
                 if (brain == null) { continue; }
 
@@ -32,7 +35,7 @@ public sealed class EnemyTurnState : IBattlePhase
 
                 // Holds this enemy's turn open until its own combat feedback
                 // finishes, so two enemies attacking in sequence don't stack
-                // their popups on top of each other.
+                // their battle screens on top of each other.
                 await locks.WaitUntilClearAsync();
             }
         } catch (System.OperationCanceledException) {

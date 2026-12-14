@@ -1,6 +1,6 @@
 using UnityEngine;
 
-/// <summary>Resolves one attack. Both target selection and EnemyBrain construct this — no separate AI combat path.</summary>
+/// <summary>Resolves one attack and the defender's counter. Both target selection and EnemyBrain construct this — no separate AI combat path.</summary>
 public sealed class AttackCommand : ICommand
 {
     private readonly Unit _attacker;
@@ -18,12 +18,13 @@ public sealed class AttackCommand : ICommand
         return _weapon.CanReach(GridMath.ManhattanDistance(_attacker.Cell, _defender.Cell));
     }
 
-    // No visual to await here (ResolveAttack resolves instantly) — kept
-    // async with no await so every ICommand.Execute() has the same
-    // Awaitable-returning shape for callers to sequence uniformly, rather
-    // than special-casing this one command.
+    // No visual to await here (ResolveCombat resolves instantly and the
+    // battle screen holds the turn through BattleLocks) — kept async with no
+    // await so every ICommand.Execute() has the same Awaitable-returning
+    // shape for callers to sequence uniformly, rather than special-casing
+    // this one command.
     public async Awaitable Execute() {
-        ServiceLocator.Get<CombatSystem>().ResolveAttack(_attacker, _defender, _weapon);
+        ServiceLocator.Get<CombatSystem>().ResolveCombat(_attacker, _defender, _weapon);
         _attacker.MarkActed();
     }
 

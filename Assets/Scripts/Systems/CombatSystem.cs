@@ -5,7 +5,7 @@ using UnityEngine;
 public sealed class CombatSystem : MonoBehaviour
 {
     [SerializeField] private UnitEventChannel _unitDefeatedChannel;
-    [SerializeField] private AttackOutcomeEventChannel _attackResolvedChannel;
+    [SerializeField] private CombatReportEventChannel _combatResolvedChannel;
 
     private UnitRegistry _unitRegistry;
 
@@ -59,24 +59,44 @@ public sealed class CombatSystem : MonoBehaviour
         return killWeapon != null ? killWeapon : bestExpectedWeapon;
     }
 
-    public void ResolveAttack(Unit attacker, Unit defender, Weapon weapon) {
-        float finalHitChance = CombatMath.AttackChance(attacker.Character, weapon, defender.Character, defender.Class.ArmorType);
+    /// <summary>Resolves the initiator's strike and, if the defender survives and has a weapon that reaches, its counter. Every strike is rolled up front so the report is complete before any damage lands.</summary>
+    public void ResolveCombat(Unit initiator, Unit defender, Weapon weapon) {
+        int distance = GridMath.ManhattanDistance(initiator.Cell, defender.Cell);
 
-        float roll = Random.Range(0f, 100f);
-        bool didHit = roll <= finalHitChance;
-        int damage = didHit ? CombatMath.CalculateDamage(attacker.Character, weapon, defender.Character) : 0;
+        float initiatorHitChance = CombatMath.AttackChance(initiator.Character, weapon, defender.Character, defender.Class.ArmorType);
+        int initiatorDamage = CombatMath.CalculateDamage(initiator.Character, weapon, defender.Character);
 
-        // Raised before ApplyDamage — a killing blow destroys the defender's
-        // GameObject synchronously via Health.Died, so anything reading the
-        // defender off this event must do so while it's still guaranteed alive.
-        _attackResolvedChannel.Raise(new AttackOutcome(defender, damage, didHit));
+        Weapon counterWeapon = ChooseBestWeapon(defender, initiator, distance);
+        float defenderHitChance = 0f;
+        int defenderDamage = 0;
+        if (counterWeapon != null) {
+            defenderHitChance = CombatMath.AttackChance(defender.Character, counterWeapon, initiator.Character, initiator.Class.ArmorType);
+            defenderDamage = CombatMath.CalculateDamage(defender.Character, counterWeapon, initiator.Character);
+        }
 
-        if (!didHit) { return; }
+        List<Strike> strikes = new List<Strike>(2);
+        bool initiatorHit = Random.Range(0f, 100f) <= initiatorHitChance;
+        strikes.Add(new Strike(true, initiatorHit, initiatorHit ? initiatorDamage : 0));
 
-        defender.Health.ApplyDamage(damage);
+        bool defenderSurvives = !initiatorHit || initiatorDamage < defender.Health.Current;
+        if (counterWeapon != null && defenderSurvives) {
+            bool defenderHit = Random.Range(0f, 100f) <= defenderHitChance;
+            strikes.Add(new Strike(false, defenderHit, defenderHit ? defenderDamage : 0));
+        }
 
-        if (defender.Health.IsDead) {
-            _unitDefeatedChannel.Raise(defender);
+        // Raised before any damage is applied — a killing blow destroys the
+        // victim's GameObject via Health.Died, so anything reading the units
+        // off this event must do so while both are still guaranteed alive.
+        CombatReport report = new CombatReport(initiator, defender, weapon, counterWeapon,
+            initiatorHitChance, initiatorDamage, defenderHitChance, defenderDamage, strikes);
+        _combatResolvedChannel.Raise(report);
+
+        foreach (Strike strike in strikes) {
+            if (!strike.Hit) { continue; }
+
+            Unit victim = strike.ByInitiator ? defender : initiator;
+            victim.Health.ApplyDamage(strike.Damage);
+            if (victim.Health.IsDead) { _unitDefeatedChannel.Raise(victim); }
         }
     }
 }

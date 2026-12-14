@@ -9,6 +9,6 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 2145a58015c9e12478060b5a770e7f34, type: 3}
-  m_Name: AttackResolved
-  m_EditorClassIdentifier: Assembly-CSharp::AttackOutcomeEventChannel
+  m_Script: {fileID: 11500000, guid: 36f80a89c6e1ad640acbe64cf195ad82, type: 3}
+  m_Name: CombatResolved
+  m_EditorClassIdentifier: Assembly-CSharp::CombatReportEventChannel
